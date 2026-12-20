@@ -1,0 +1,8 @@
+{
+  "name": "Моя тарелка",
+  "description": "Персональный подбор рациона, калькулятор калорий и БЖУ, база сбалансированных блюд, список покупок и AI-нутрициолог.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Моя тарелка — персональный рацион</title>
+  <meta name="description" content="Персональный подбор рациона, калькулятор калорий и БЖУ, база сбалансированных блюд, список покупок и AI-нутрициолог.">
+  <meta property="og:title" content="Моя тарелка — персональный рацион">
+  <meta property="og:description" content="Персональный подбор рациона, калькулятор калорий и БЖУ, база сбалансированных блюд и AI-нутрициолог.">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/healthy-plate.js" defer></script>
+  <script src="js/recipe-modal.js" defer></script>
+  <script src="js/card.js" defer></script>
+  <script src="js/catalog.js" defer></script>
+  <script src="js/home.js" defer></script>
+  <script src="js/form.js" defer></script>
+</head>
+<body class="light bg-paper text-ink font-sans antialiased">
+  <script>try{if(localStorage.getItem("plate_theme")==="dark")document.body.classList.remove("light");else document.body.classList.add("light")}catch(e){}</script>
+  <header class="sticky top-0 z-30 bg-paper border-b border-line">
+    <div class="masthead">
+      <a href="index.html" class="brand">
+        <span class="logo-mark" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg></span>
+        <span>Моя тарелка</span>
+      </a>
+      <nav id="menu" class="hidden md:block absolute md:static top-full left-0 w-full md:w-auto bg-paper md:bg-transparent" aria-label="Главное меню">
+        <ul class="flex flex-col md:flex-row p-4 md:p-0">
+          <li><a href="index.html" aria-current="page"><span class="nav-n" aria-hidden="true">01</span>Главная</a></li>
+          <li><a href="catalog.html"><span class="nav-n" aria-hidden="true">02</span>Все блюда</a></li>
+          <li><a href="planner.html"><span class="nav-n" aria-hidden="true">03</span>Подобрать рацион</a></li>
+          <li><a href="#consult"><span class="nav-n" aria-hidden="true">04</span>Заявка</a></li>
+        </ul>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="theme-toggle" type="button" aria-pressed="false" class="theme-toggle">Тёмная</button>
+        <button id="burger" type="button" class="burger md:hidden" aria-label="Открыть меню" aria-expanded="false"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero с живым переключателем цели -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="eyebrow-dot" aria-hidden="true"></i>Персональное питание без жёстких диет</span>
+          <h1 class="hero-title">Рацион <em>под вас</em>, а не «для всех»</h1>
+          <p class="hero-lead">Рассчитайте норму калорий и БЖУ, соберите меню на день с умным списком покупок и задайте вопросы AI-нутрициологу.</p>
+          <div class="hero-cta">
+            <a href="planner.html" class="btn btn-primary">Подобрать рацион <span aria-hidden="true">→</span></a>
+            <a href="catalog.html" class="btn btn-ghost">Смотреть все блюда</a>
+          </div>
+          <div class="hero-stats">
+            <div><p id="hero-dishes-count" class="hero-stat-value">22</p><p class="hero-stat-label">готовых блюда</p></div>
+            <div><p class="hero-stat-value">4</p><p class="hero-stat-label">типа питания</p></div>
+            <div><p class="hero-stat-value">24/7</p><p class="hero-stat-label">AI-нутрициолог</p></div>
+          </div>
+        </div>
+        <figure class="hero-visual">
+          <div class="hero-frame">
+            <div class="hero-photo">
+              <img class="img-dark" src="images/salmon.jpg" alt="Запечённый лосось с овощами">
+              <img class="img-light" src="images/salmon-light.jpg" alt="Запечённый лосось с овощами">
+            </div>
+            <svg class="hero-dial" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="170" fill="none"/><line x1="200.0" y1="22.0" x2="200.0" y2="6.0"/><line x1="215.5" y1="22.7" x2="216.4" y2="12.7" class="minor"/><line x1="230.9" y1="24.7" x2="232.6" y2="14.9" class="minor"/><line x1="246.1" y1="28.1" x2="248.7" y2="18.4" class="minor"/><line x1="260.9" y1="32.7" x2="264.3" y2="23.3" class="minor"/><line x1="275.2" y1="38.7" x2="279.5" y2="29.6" class="minor"/><line x1="289.0" y1="45.8" x2="297.0" y2="32.0"/><line x1="302.1" y1="54.2" x2="307.8" y2="46.0" class="minor"/><line x1="314.4" y1="63.6" x2="320.8" y2="56.0" class="minor"/><line x1="325.9" y1="74.1" x2="332.9" y2="67.1" class="minor"/><line x1="336.4" y1="85.6" x2="344.0" y2="79.2" class="minor"/><line x1="345.8" y1="97.9" x2="354.0" y2="92.2" class="minor"/><line x1="354.2" y1="111.0" x2="368.0" y2="103.0"/><line x1="361.3" y1="124.8" x2="370.4" y2="120.5" class="minor"/><line x1="367.3" y1="139.1" x2="376.7" y2="135.7" class="minor"/><line x1="371.9" y1="153.9" x2="381.6" y2="151.3" class="minor"/><line x1="375.3" y1="169.1" x2="385.1" y2="167.4" class="minor"/><line x1="377.3" y1="184.5" x2="387.3" y2="183.6" class="minor"/><line x1="378.0" y1="200.0" x2="394.0" y2="200.0"/><line x1="377.3" y1="215.5" x2="387.3" y2="216.4" class="minor"/><line x1="375.3" y1="230.9" x2="385.1" y2="232.6" class="minor"/><line x1="371.9" y1="246.1" x2="381.6" y2="248.7" class="minor"/><line x1="367.3" y1="260.9" x2="376.7" y2="264.3" class="minor"/><line x1="361.3" y1="275.2" x2="370.4" y2="279.5" class="minor"/><line x1="354.2" y1="289.0" x2="368.0" y2="297.0"/><line x1="345.8" y1="302.1" x2="354.0" y2="307.8" class="minor"/><line x1="336.4" y1="314.4" x2="344.0" y2="320.8" class="minor"/><line x1="325.9" y1="325.9" x2="332.9" y2="332.9" class="minor"/><line x1="314.4" y1="336.4" x2="320.8" y2="344.0" class="minor"/><line x1="302.1" y1="345.8" x2="307.8" y2="354.0" class="minor"/><line x1="289.0" y1="354.2" x2="297.0" y2="368.0"/><line x1="275.2" y1="361.3" x2="279.5" y2="370.4" class="minor"/><line x1="260.9" y1="367.3" x2="264.3" y2="376.7" class="minor"/><line x1="246.1" y1="371.9" x2="248.7" y2="381.6" class="minor"/><line x1="230.9" y1="375.3" x2="232.6" y2="385.1" class="minor"/><line x1="215.5" y1="377.3" x2="216.4" y2="387.3" class="minor"/><line x1="200.0" y1="378.0" x2="200.0" y2="394.0"/><line x1="184.5" y1="377.3" x2="183.6" y2="387.3" class="minor"/><line x1="169.1" y1="375.3" x2="167.4" y2="385.1" class="minor"/><line x1="153.9" y1="371.9" x2="151.3" y2="381.6" class="minor"/><line x1="139.1" y1="367.3" x2="135.7" y2="376.7" class="minor"/><line x1="124.8" y1="361.3" x2="120.5" y2="370.4" class="minor"/><line x1="111.0" y1="354.2" x2="103.0" y2="368.0"/><line x1="97.9" y1="345.8" x2="92.2" y2="354.0" class="minor"/><line x1="85.6" y1="336.4" x2="79.2" y2="344.0" class="minor"/><line x1="74.1" y1="325.9" x2="67.1" y2="332.9" class="minor"/><line x1="63.6" y1="314.4" x2="56.0" y2="320.8" class="minor"/><line x1="54.2" y1="302.1" x2="46.0" y2="307.8" class="minor"/><line x1="45.8" y1="289.0" x2="32.0" y2="297.0"/><line x1="38.7" y1="275.2" x2="29.6" y2="279.5" class="minor"/><line x1="32.7" y1="260.9" x2="23.3" y2="264.3" class="minor"/><line x1="28.1" y1="246.1" x2="18.4" y2="248.7" class="minor"/><line x1="24.7" y1="230.9" x2="14.9" y2="232.6" class="minor"/><line x1="22.7" y1="215.5" x2="12.7" y2="216.4" class="minor"/><line x1="22.0" y1="200.0" x2="6.0" y2="200.0"/><line x1="22.7" y1="184.5" x2="12.7" y2="183.6" class="minor"/><line x1="24.7" y1="169.1" x2="14.9" y2="167.4" class="minor"/><line x1="28.1" y1="153.9" x2="18.4" y2="151.3" class="minor"/><line x1="32.7" y1="139.1" x2="23.3" y2="135.7" class="minor"/><line x1="38.7" y1="124.8" x2="29.6" y2="120.5" class="minor"/><line x1="45.8" y1="111.0" x2="32.0" y2="103.0"/><line x1="54.2" y1="97.9" x2="46.0" y2="92.2" class="minor"/><line x1="63.6" y1="85.6" x2="56.0" y2="79.2" class="minor"/><line x1="74.1" y1="74.1" x2="67.1" y2="67.1" class="minor"/><line x1="85.6" y1="63.6" x2="79.2" y2="56.0" class="minor"/><line x1="97.9" y1="54.2" x2="92.2" y2="46.0" class="minor"/><line x1="111.0" y1="45.8" x2="103.0" y2="32.0"/><line x1="124.8" y1="38.7" x2="120.5" y2="29.6" class="minor"/><line x1="139.1" y1="32.7" x2="135.7" y2="23.3" class="minor"/><line x1="153.9" y1="28.1" x2="151.3" y2="18.4" class="minor"/><line x1="169.1" y1="24.7" x2="167.4" y2="14.9" class="minor"/><line x1="184.5" y1="22.7" x2="183.6" y2="12.7" class="minor"/></svg>
+          </div>
+          <figcaption class="hero-cap label">Рис. 1 — Запечённый лосось с овощами</figcaption>
+        </figure>
+      </div>
+      <div class="hero-spec">
+        <div class="hero-spec-in">
+          <div class="spec-cell">
+            <p id="hero-fc-label" class="label">Удержать вес · пример</p>
+            <div class="hero-goal-switch" role="group" aria-label="Пример расчёта по цели">
+              <button type="button" class="hero-goal-btn" data-goal="lose" aria-pressed="false">Похудеть</button>
+              <button type="button" class="hero-goal-btn is-active" data-goal="keep" aria-pressed="true">Удержать</button>
+              <button type="button" class="hero-goal-btn" data-goal="gain" aria-pressed="false">Набрать</button>
+            </div>
+          </div>
+          <div class="spec-cell">
+            <p class="label">Норма в день</p>
+            <p class="fc-value"><span id="hero-fc-kcal">2 150</span> <small>ккал</small></p>
+          </div>
+          <div class="spec-cell" aria-hidden="true">
+            <p class="label">Баланс БЖУ</p>
+            <div class="fc-row"><span style="color:rgb(var(--leaf-rgb))">Б</span><div class="fc-bar"><i id="hero-fc-bar-p" style="width:60%;background:rgb(var(--leaf-rgb))"></i></div><span id="hero-fc-pct-p">30%</span></div>
+            <div class="fc-row"><span style="color:rgb(var(--tomato-rgb))">Ж</span><div class="fc-bar"><i id="hero-fc-bar-f" style="width:50%;background:rgb(var(--tomato-rgb))"></i></div><span id="hero-fc-pct-f">25%</span></div>
+            <div class="fc-row"><span style="color:rgb(var(--amber-rgb))">У</span><div class="fc-bar"><i id="hero-fc-bar-c" style="width:85%;background:rgb(var(--amber-rgb))"></i></div><span id="hero-fc-pct-c">45%</span></div>
+          </div>
+          <div class="spec-cell">
+            <p class="label">Рекомендуем</p>
+            <a id="hero-fc-dish-link" href="dish.html?id=2" class="fc-dish-link"><span id="hero-fc-dish">Запечённый лосось с авокадо</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Бегущая строка (Marquee) -->
+    <div class="marquee-band" aria-label="Преимущества сервиса">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Без жёстких диет</span><i class="marquee-sep" aria-hidden="true"></i>
+          <span>Высокобелковые</span><i class="marquee-sep" aria-hidden="true"></i>
+          <span>Кето</span><i class="marquee-sep" aria-hidden="true"></i>
+          <span>Веганская</span><i class="marquee-sep" aria-hidden="true"></i>
+          <span>Список покупок за 1 клик</span><i class="marquee-sep" aria-hidden="true"></i>
+          <span>AI-нутрициолог 24/7</span><i class="marquee-sep" aria-hidden="true"></i>
+          <span>Подбор по аллергиям</span><i class="marquee-sep" aria-hidden="true"></i>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span>Без жёстких диет</span><i class="marquee-sep"></i>
+          <span>Высокобелковые</span><i class="marquee-sep"></i>
+          <span>Кето</span><i class="marquee-sep"></i>
+          <span>Веганская</span><i class="marquee-sep"></i>
+          <span>Список покупок за 1 клик</span><i class="marquee-sep"></i>
+          <span>AI-нутрициолог 24/7</span><i class="marquee-sep"></i>
+          <span>Подбор по аллергиям</span><i class="marquee-sep"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Асимметричный Bento Grid -->
+    <section class="section">
+      <div class="section-head">
+        <p class="section-kicker">Живой инструмент</p>
+        <h2 class="section-title">Всё для спокойного питания в одном месте</h2>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Большая плитка 1: Норма калорий и кликабельные капли воды -->
+        <article class="bento-tile bento-span-7">
+          <div>
+            <span class="bento-tag">Калькулятор и трекер</span>
+            <h3 class="bento-title">Точная норма калорий и вода</h3>
+            <p class="bento-desc">Попробуйте прямо здесь: нажимайте на капли, чтобы отметить выпитые стаканы воды.</p>
+          </div>
+          <div class="bento-norm-preview">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg viewBox="0 0 90 90" class="w-full h-full -rotate-90" aria-hidden="true">
+                <circle cx="45" cy="45" r="36" fill="transparent" stroke="rgb(var(--line-rgb))" stroke-width="10" />
+                <circle id="bento-kcal-ring" cx="45" cy="45" r="36" fill="transparent" stroke="rgb(var(--leaf-rgb))" stroke-width="10" stroke-linecap="round" stroke-dasharray="226.19" stroke-dashoffset="56" style="transition: stroke-dashoffset 0.45s cubic-bezier(0.22,1,0.36,1)" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="font-display text-sm font-extrabold text-ink tabular-nums">1 950</span>
+                <span class="text-[10px] text-muted font-semibold">ккал</span>
+              </div>
+            </div>
+            <div class="flex-1 min-w-[12rem]">
+              <div class="flex items-center justify-between text-xs font-bold mb-2">
+                <span class="text-muted">Трекер воды · демо</span>
+                <span id="bento-water-text" class="text-leaf tabular-nums">3 из 4 стаканов</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="bento-drop-btn is-filled" aria-pressed="true" aria-label="Стакан 1">
+                  <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2.2C12 2.2 3.5 11.7 3.5 17.5a8.5 8.5 0 1 0 17 0C20.5 11.7 12 2.2 12 2.2Z"/></svg>
+                </button>
+                <button type="button" class="bento-drop-btn is-filled" aria-pressed="true" aria-label="Стакан 2">
+                  <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2.2C12 2.2 3.5 11.7 3.5 17.5a8.5 8.5 0 1 0 17 0C20.5 11.7 12 2.2 12 2.2Z"/></svg>
+                </button>
+                <button type="button" class="bento-drop-btn is-filled" aria-pressed="true" aria-label="Стакан 3">
+                  <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2.2C12 2.2 3.5 11.7 3.5 17.5a8.5 8.5 0 1 0 17 0C20.5 11.7 12 2.2 12 2.2Z"/></svg>
+                </button>
+                <button type="button" class="bento-drop-btn" aria-pressed="false" aria-label="Стакан 4">
+                  <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 2.2C12 2.2 3.5 11.7 3.5 17.5a8.5 8.5 0 1 0 17 0C20.5 11.7 12 2.2 12 2.2Z"/></svg>
+                </button>
+                <a href="planner.html" class="ml-auto text-xs font-extrabold text-tomato hover:underline whitespace-nowrap">Рассчитать →</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Средняя плитка 2: AI-нутрициолог -->
+        <article class="bento-tile bento-span-5">
+          <div>
+            <span class="bento-tag">AI-помощник</span>
+            <h3 class="bento-title">AI-нутрициолог 24/7</h3>
+            <p class="bento-desc">Знает вашу норму, аллергии и подбирает блюда прямо из базы сервиса.</p>
+          </div>
+          <div class="bento-chat-box">
+            <p class="bento-chat-user">Что лёгкого на ужин до 400 ккал?</p>
+            <a id="bento-ai-dish-link" href="dish.html?id=1" class="bento-chat-bot">
+              <img id="bento-ai-dish-img" src="images/chicken.jpg" alt="Куриная грудка с брокколи" loading="lazy">
+              <div class="min-w-0">
+                <p id="bento-ai-dish-name" class="text-xs font-extrabold text-ink truncate">Куриная грудка с брокколи</p>
+                <p id="bento-ai-dish-meta" class="text-[11px] font-bold text-tomato tabular-nums">350 ккал · Б 45 г</p>
+              </div>
+            </a>
+            <button id="bento-ask-ai" type="button" class="btn btn-primary w-full text-sm py-2.5 mt-1">
+              Спросить AI
+            </button>
+          </div>
+        </article>
+
+        <!-- Средняя плитка 3: Умный список покупок -->
+        <article class="bento-tile bento-span-5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="bento-tag">За 1 клик</span>
+              <span id="bento-shop-count" class="text-xs font-bold text-muted tabular-nums">Отмечено 1 из 4</span>
+            </div>
+            <h3 class="bento-title">Умный список покупок</h3>
+          </div>
+          <div class="bento-shop-list">
+            <label class="bento-shop-item is-done">
+              <input type="checkbox" class="bento-shop-cb accent-leaf w-4 h-4" checked>
+              <span>Лосось свежий, 160 г</span>
+            </label>
+            <label class="bento-shop-item">
+              <input type="checkbox" class="bento-shop-cb accent-leaf w-4 h-4">
+              <span>Спелое авокадо, 1 шт</span>
+            </label>
+            <label class="bento-shop-item">
+              <input type="checkbox" class="bento-shop-cb accent-leaf w-4 h-4">
+              <span>Шпинат и томаты черри</span>
+            </label>
+            <label class="bento-shop-item">
+              <input type="checkbox" class="bento-shop-cb accent-leaf w-4 h-4">
+              <span>Греческий йогурт 2%, 180 г</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- Акцентная тёмно-зелёная плитка 4: Веер блюд -->
+        <article class="bento-tile bento-deep bento-span-7">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="bento-tag">База рецептов</span>
+              <h3 class="bento-title"><span id="bento-dishes-count" class="tabular-nums">22</span> <span id="bento-dishes-word">блюда</span> от 5 минут</h3>
+              <p class="bento-desc">Реальные фото, честные КБЖУ, фильтры по диетам и удобный режим готовки.</p>
+            </div>
+             <a href="catalog.html" class="bento-link">
+              Весь каталог →
+            </a>
+          </div>
+          <div class="bento-fan" aria-hidden="true">
+            <div class="fan-card fan-1">
+              <img src="images/buddha.jpg" alt="" loading="lazy">
+              <span>Будда-боул с киноа</span>
+            </div>
+            <div class="fan-card fan-2">
+              <img src="images/salmon.jpg" alt="" loading="lazy">
+              <span>Запечённый лосось</span>
+            </div>
+            <div class="fan-card fan-3">
+              <img src="images/pancakes.jpg" alt="" loading="lazy">
+              <span>Протеиновые панкейки</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Интерактивная схема «Здоровая тарелка» + Почему общий рацион не работает -->
+    <section class="section" style="padding-top:0">
+      <div class="split">
+        <div class="split-plate-panel">
+          <div id="healthy-plate-home"></div>
+        </div>
+        <div class="split-body">
+          <p class="section-kicker">Индивидуальный подход</p>
+          <h2 class="section-title">Почему общий рацион не работает</h2>
+          <p class="section-lead">Двум людям с разным ростом, весом и образом жизни нужно разное количество еды. Мы учитываем:</p>
+          <ul class="checklist">
+            <li><span class="tick">&#10003;</span><span>рост, вес, пол и возраст;</span></li>
+            <li><span class="tick">&#10003;</span><span>насколько активно вы двигаетесь в течение дня;</span></li>
+            <li><span class="tick">&#10003;</span><span>вашу цель: похудеть, удержать вес или набрать массу;</span></li>
+            <li><span class="tick">&#10003;</span><span>аллергии и тип питания, например веганский или кето.</span></li>
+          </ul>
+          <a href="planner.html" class="btn btn-primary mt-7">Начать подбор</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- База сбалансированных блюд -->
+    <section id="catalog" class="section" style="padding-top:1rem">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="section-kicker">Меню сервиса</p>
+          <h2 class="section-title">База сбалансированных блюд</h2>
+          <p class="text-muted mt-2 text-sm sm:text-base">Нажмите на блюдо, чтобы увидеть рецепт и диаграмму БЖУ, или перейдите в <a href="catalog.html" class="text-leaf font-semibold hover:underline">полный каталог</a>.</p>
+        </div>
+        <div class="w-full md:w-80">
+          <label for="catalog-search" class="sr-only">Поиск блюда</label>
+          <input id="catalog-search" type="search" placeholder="Поиск по названию или составу..." class="w-full bg-card border border-line rounded-xl px-4 py-3 text-sm text-ink placeholder:text-muted">
+        </div>
+      </div>
+
+      <div id="catalog-filters" class="filter-scroll mb-7" role="group" aria-label="Фильтр блюд">
+        <button type="button" data-filter="all" aria-pressed="true" class="filter-btn is-active">Все</button>
+        <button type="button" data-filter="breakfast" aria-pressed="false" class="filter-btn">Завтрак</button>
+        <button type="button" data-filter="lunch" aria-pressed="false" class="filter-btn">Обед</button>
+        <button type="button" data-filter="dinner" aria-pressed="false" class="filter-btn">Ужин</button>
+        <button type="button" data-filter="snack" aria-pressed="false" class="filter-btn">Перекус</button>
+        <button type="button" data-filter="Веганская" aria-pressed="false" class="filter-btn">Веганская</button>
+        <button type="button" data-filter="Кето" aria-pressed="false" class="filter-btn">Кето</button>
+      </div>
+
+      <p id="catalog-status" class="hidden text-center text-muted py-10 bg-card border border-line rounded-2xl"></p>
+
+      <div id="catalog-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" style="max-width:48rem">
+      <div class="section-head center">
+        <p class="section-kicker">FAQ</p>
+        <h2 class="section-title">Частые вопросы</h2>
+      </div>
+      <div class="space-y-3">
+        <details class="bg-card border border-line rounded-2xl p-5">
+          <summary class="font-bold cursor-pointer flex items-center justify-between gap-4">
+            <span>Это заменяет врача или диетолога?</span>
+          </summary>
+          <p class="mt-3 text-muted text-sm leading-relaxed">Нет. Сайт даёт точный математический ориентир для здоровых людей. При хронических болезнях, беременности и особых состояниях обязательно обратитесь к специалисту.</p>
+        </details>
+        <details class="bg-card border border-line rounded-2xl p-5">
+          <summary class="font-bold cursor-pointer flex items-center justify-between gap-4">
+            <span>Как считается норма калорий?</span>
+          </summary>
+          <p class="mt-3 text-muted text-sm leading-relaxed">По клинически проверенной формуле Миффлина — Сан Жеора, затем результат умножается на коэффициент физической активности и поправку на выбранную цель.</p>
+        </details>
+        <details class="bg-card border border-line rounded-2xl p-5">
+          <summary class="font-bold cursor-pointer flex items-center justify-between gap-4">
+            <span>Где хранятся мои расчёты и заявки?</span>
+          </summary>
+          <p class="mt-3 text-muted text-sm leading-relaxed">Локальная история, трекер воды и выбранная тема сохраняются в вашем браузере (localStorage). Когда вы отправляете заявку или сохраняете рацион, данные передаются на сервер «Моей тарелки» для обработки специалистом.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Заявка на разбор рациона (POST /api/requests) -->
+    <section id="consult" class="section" style="padding-top:1rem">
+      <div class="consult">
+        <div class="consult-side">
+          <span class="pill">Обратная связь</span>
+          <h2>Оставьте заявку на разбор рациона</h2>
+          <p>Хотите получить меню на целую неделю или проконсультироваться по заменам продуктов? Заполните форму — заявка сразу сохранится в системе.</p>
+          <ul>
+            <li>Меню на неделю под вашу норму</li>
+            <li>Замены продуктов и блюд</li>
+            <li>Учёт аллергий и типа питания</li>
+          </ul>
+        </div>
+
+        <form id="contact-form" novalidate class="consult-form space-y-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="contact-name" class="block text-sm font-semibold mb-1.5">Ваше имя *</label>
+              <input id="contact-name" type="text" placeholder="Например, Алина" class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-sm text-ink placeholder:text-muted">
+              <p id="error-name" class="hidden text-xs text-tomato font-semibold mt-1.5"></p>
+            </div>
+            <div>
+              <label for="contact-age" class="block text-sm font-semibold mb-1.5">Возраст (от 14 лет) *</label>
+              <input id="contact-age" type="number" placeholder="22" class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-sm text-ink placeholder:text-muted">
+              <p id="error-age" class="hidden text-xs text-tomato font-semibold mt-1.5"></p>
+            </div>
+          </div>
+
+          <div>
+            <label for="contact-info" class="block text-sm font-semibold mb-1.5">Email, телефон или Telegram *</label>
+            <input id="contact-info" type="text" placeholder="name@mail.kz, +7 700 123 45 67 или @username" class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-sm text-ink placeholder:text-muted">
+            <p id="error-contact" class="hidden text-xs text-tomato font-semibold mt-1.5"></p>
+          </div>
+
+          <div>
+            <label for="contact-goal" class="block text-sm font-semibold mb-1.5">Цель и пожелания *</label>
+            <textarea id="contact-goal" rows="3" placeholder="Например: хочу снизить вес, не ем молочные продукты" class="w-full bg-paper border border-line rounded-xl px-4 py-3 text-sm text-ink placeholder:text-muted"></textarea>
+            <p id="error-goal" class="hidden text-xs text-tomato font-semibold mt-1.5"></p>
+          </div>
+
+          <button id="contact-submit" type="submit" class="btn bg-tomato text-white w-full sm:w-auto">
+            Отправить заявку
+          </button>
+
+          <p id="contact-success" class="hidden text-sm font-semibold text-leaf bg-leaf/15 border border-leaf/40 rounded-xl px-4 py-3"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-in">
+      <div class="footer-brand-col">
+        <p class="footer-brand">Моя тарелка</p>
+        <p class="footer-tag">Сервис, который помогает подобрать персональный рацион и научиться питаться сбалансированно.</p>
+      </div>
+      <nav aria-label="Страницы сайта">
+        <h2 class="label">Навигация</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="catalog.html">Все блюда</a></li>
+          <li><a href="planner.html">Подобрать рацион</a></li>
+          <li><a href="admin.html">Админ-панель</a></li>
+        </ul>
+      </nav>
+      <address class="not-italic">
+        <h2 class="label">Контакты</h2>
+        <ul class="footer-links">
+          <li>hello@moyatarelka.kz</li>
+          <li>+7 700 000 00 00</li>
+          <li>Алматы, Казахстан</li>
+        </ul>
+      </address>
+      <div>
+        <h2 class="label">Соцсети</h2>
+        <ul class="footer-links">
+          <li><a href="index.html#consult">Instagram</a></li>
+          <li><a href="index.html#consult">Telegram</a></li>
+          <li><a href="index.html#consult">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-bottom">&copy; 2026 Моя тарелка. Все права защищены.</p>
+  </footer>
+</body>
+</html>

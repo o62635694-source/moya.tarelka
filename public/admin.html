@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель — Моя тарелка</title>
+  <meta name="description" content="Управление базой блюд и просмотр заявок пользователей сервиса Моя тарелка.">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body class="light bg-paper text-ink font-sans antialiased">
+  <script>try{if(localStorage.getItem("plate_theme")==="dark")document.body.classList.remove("light");else document.body.classList.add("light")}catch(e){}</script>
+  <header class="sticky top-0 z-30 bg-paper border-b border-line">
+    <div class="masthead">
+      <a href="index.html" class="brand">
+        <span class="logo-mark" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg></span>
+        <span>Моя тарелка</span>
+      </a>
+      <nav id="menu" class="hidden md:block absolute md:static top-full left-0 w-full md:w-auto bg-paper md:bg-transparent" aria-label="Главное меню">
+        <ul class="flex flex-col md:flex-row p-4 md:p-0">
+          <li><a href="index.html"><span class="nav-n" aria-hidden="true">01</span>Главная</a></li>
+          <li><a href="catalog.html"><span class="nav-n" aria-hidden="true">02</span>Все блюда</a></li>
+          <li><a href="planner.html"><span class="nav-n" aria-hidden="true">03</span>Подобрать рацион</a></li>
+          <li><a href="index.html#consult"><span class="nav-n" aria-hidden="true">04</span>Заявка</a></li>
+        </ul>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="theme-toggle" type="button" aria-pressed="false" class="theme-toggle">Тёмная</button>
+        <button id="burger" type="button" class="burger md:hidden" aria-label="Открыть меню" aria-expanded="false"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-10 space-y-10">
+    <div>
+      <p class="section-kicker">Управление сервисом</p>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-display font-bold mt-1.5">Панель администратора</h1>
+    </div>
+
+    <!-- Мини-дашборд сверху -->
+    <section class="grid gap-4 sm:grid-cols-3">
+      <div class="bg-card border border-line rounded-2xl p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-muted">Блюд в базе</p>
+        <p id="stat-dishes" class="font-display text-3xl font-extrabold text-leaf mt-2 tabular-nums">—</p>
+      </div>
+      <div class="bg-card border border-line rounded-2xl p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-muted">Заявок и рационов</p>
+        <p id="stat-requests" class="font-display text-3xl font-extrabold text-tomato mt-2 tabular-nums">—</p>
+      </div>
+      <div class="bg-card border border-line rounded-2xl p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-muted">Средняя калорийность</p>
+        <p id="stat-avg-kcal" class="font-display text-2xl sm:text-3xl font-extrabold text-ink mt-2 tabular-nums">—</p>
+      </div>
+    </section>
+
+    <!-- Блок 1: Заявки пользователей -->
+    <section class="bg-card border border-line rounded-3xl p-6 md:p-8 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-display font-bold">Заявки и сохранённые рационы</h2>
+          <p class="text-sm text-muted mt-1">Данные загружаются с сервера (GET /api/requests).</p>
+        </div>
+        <button id="refresh-requests" type="button" class="border border-line hover:border-leaf text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
+          Обновить
+        </button>
+      </div>
+
+      <div id="requests-list" class="space-y-3"></div>
+    </section>
+
+    <!-- Блок 2: Форма добавления блюда с live-превью -->
+    <section class="bg-card border border-line rounded-3xl p-6 md:p-8 shadow-sm">
+      <h2 class="text-xl sm:text-2xl font-display font-bold mb-6">Добавить новое блюдо</h2>
+
+      <div class="grid gap-8 lg:grid-cols-5 items-start">
+        <form id="add-dish-form" novalidate class="lg:col-span-3 space-y-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="d-name" class="block text-sm font-semibold mb-1.5">Название *</label>
+              <input id="d-name" type="text" placeholder="Боул с лососем и киноа" class="w-full bg-paper border border-line rounded-xl px-4 py-2.5 text-sm text-ink">
+            </div>
+            <div>
+              <label for="d-img" class="block text-sm font-semibold mb-1.5">Фотография (все файлы из public/images)</label>
+              <select id="d-img" class="w-full bg-paper border border-line rounded-xl px-4 py-2.5 text-sm text-ink">
+                <option value="images/chicken.jpg">Куриная грудка с брокколи (chicken.jpg)</option>
+                <option value="images/salmon.jpg">Запечённый лосось (salmon.jpg)</option>
+                <option value="images/salmon-light.jpg">Лосось светлое фото (salmon-light.jpg)</option>
+                <option value="images/oats.jpg">Овсянка с ягодами (oats.jpg)</option>
+                <option value="images/steak.jpg">Стейк со спаржей (steak.jpg)</option>
+                <option value="images/omelet.jpg">Омлет со шпинатом (omelet.jpg)</option>
+                <option value="images/cheese.jpg">Творог с мёдом и орехами (cheese.jpg)</option>
+                <option value="images/pasta.jpg">Паста с креветками (pasta.jpg)</option>
+                <option value="images/smoothie.jpg">Зелёный смузи (smoothie.jpg)</option>
+                <option value="images/tofu.jpg">Хрустящий тофу (tofu.jpg)</option>
+                <option value="images/soup.jpg">Куриный суп (soup.jpg)</option>
+                <option value="images/turkey-rice.jpg">Индейка с бурым рисом (turkey-rice.jpg)</option>
+                <option value="images/buddha.jpg">Будда-боул с киноа (buddha.jpg)</option>
+                <option value="images/nicoise.jpg">Салат Нисуаз (nicoise.jpg)</option>
+                <option value="images/yogurt.jpg">Греческий йогурт (yogurt.jpg)</option>
+                <option value="images/roasted-veg.jpg">Запечённые овощи / суп (roasted-veg.jpg)</option>
+                <option value="images/cod.jpg">Запечённая треска (cod.jpg)</option>
+                <option value="images/burger.jpg">Кето-бургер (burger.jpg)</option>
+                <option value="images/chickpeas.jpg">Салат с пряным нутом (chickpeas.jpg)</option>
+                <option value="images/pancakes.jpg">Протеиновые панкейки (pancakes.jpg)</option>
+                <option value="images/meatballs.jpg">Фрикадельки из индейки (meatballs.jpg)</option>
+                <option value="images/chia.jpg">Манго-чиа пудинг (chia.jpg)</option>
+                <option value="images/frittata.jpg">Овощная фриттата (frittata.jpg)</option>
+                <option value="">Без фото</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-6">
+            <div>
+              <label for="d-kcal" class="block text-xs font-bold text-muted mb-1">Ккал *</label>
+              <input id="d-kcal" type="number" value="380" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-sm tabular-nums">
+            </div>
+            <div>
+              <label for="d-p" class="block text-xs font-bold text-muted mb-1">Белки (г) *</label>
+              <input id="d-p" type="number" value="28" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-sm tabular-nums">
+            </div>
+            <div>
+              <label for="d-f" class="block text-xs font-bold text-muted mb-1">Жиры (г) *</label>
+              <input id="d-f" type="number" value="14" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-sm tabular-nums">
+            </div>
+            <div>
+              <label for="d-c" class="block text-xs font-bold text-muted mb-1">Углеводы (г) *</label>
+              <input id="d-c" type="number" value="32" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-sm tabular-nums">
+            </div>
+            <div>
+              <label for="d-weight" class="block text-xs font-bold text-muted mb-1">Вес (г) *</label>
+              <input id="d-weight" type="number" value="300" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-sm tabular-nums">
+            </div>
+            <div>
+              <label for="d-time" class="block text-xs font-bold text-muted mb-1">Время (мин)</label>
+              <input id="d-time" type="number" value="20" class="w-full bg-paper border border-line rounded-xl px-3 py-2 text-sm tabular-nums">
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="d-meal" class="block text-sm font-semibold mb-1.5">Категория *</label>
+              <select id="d-meal" class="w-full bg-paper border border-line rounded-xl px-4 py-2.5 text-sm">
+                <option value="breakfast">Завтрак</option>
+                <option value="lunch" selected>Обед</option>
+                <option value="dinner">Ужин</option>
+                <option value="snack">Перекус</option>
+              </select>
+            </div>
+            <div>
+              <label for="d-diet" class="block text-sm font-semibold mb-1.5">Диета *</label>
+              <select id="d-diet" class="w-full bg-paper border border-line rounded-xl px-4 py-2.5 text-sm">
+                <option value="Классическая">Классическая</option>
+                <option value="Высокобелковая">Высокобелковая</option>
+                <option value="Кето">Кето</option>
+                <option value="Веганская">Веганская</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-sm font-semibold mb-1.5">Аллергены</span>
+            <div class="flex flex-wrap gap-3 text-sm">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="d-allergy accent-leaf" value="Лактоза"> Лактоза</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="d-allergy accent-leaf" value="Глютен"> Глютен</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="d-allergy accent-leaf" value="Орехи"> Орехи</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="d-allergy accent-leaf" value="Рыба и морепродукты"> Рыба и морепродукты</label>
+            </div>
+          </div>
+
+          <div>
+            <label for="d-ingredients" class="block text-sm font-semibold mb-1.5">Ингредиенты *</label>
+            <textarea id="d-ingredients" rows="2" placeholder="киноа 120 г, брокколи 100 г, оливковое масло 5 г" class="w-full bg-paper border border-line rounded-xl px-4 py-2.5 text-sm"></textarea>
+          </div>
+
+          <div>
+            <label for="d-recipe" class="block text-sm font-semibold mb-1.5">Краткий рецепт</label>
+            <textarea id="d-recipe" rows="2" placeholder="1. Отварите основу. 2. Смешайте с овощами и подавайте." class="w-full bg-paper border border-line rounded-xl px-4 py-2.5 text-sm"></textarea>
+          </div>
+
+          <p id="add-dish-error" role="alert" class="hidden text-xs font-semibold text-tomato bg-tomato/10 border border-tomato/30 rounded-xl px-3.5 py-2.5"></p>
+          <p id="add-dish-success" role="status" class="hidden text-xs font-semibold text-leaf bg-leaf/10 border border-leaf/30 rounded-xl px-3.5 py-2.5"></p>
+
+          <button id="add-dish-submit" type="submit" class="btn bg-tomato text-white font-bold px-6 py-3 rounded-xl">
+            Сохранить блюдо в базу
+          </button>
+        </form>
+
+        <!-- Live-превью карточки -->
+        <div class="lg:col-span-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-muted mb-3">Live-превью карточки</p>
+          <article id="preview-card" class="bg-paper border border-line rounded-2xl overflow-hidden shadow-sm">
+            <div class="dc-modal-media relative">
+              <img id="prev-img" src="images/chicken.jpg" alt="Превью" class="w-full h-44 object-cover">
+              <div id="prev-no-img" class="hidden w-full h-44 bg-line/40 flex items-center justify-center text-sm text-muted font-semibold">Без фото</div>
+            </div>
+            <div class="p-5">
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <span id="prev-meal" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-leaf/15 text-leaf">Обед</span>
+                <span id="prev-diet" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-card border border-line text-muted">Классическая</span>
+                <span id="prev-time" class="text-xs font-semibold text-muted ml-auto tabular-nums">20 мин</span>
+              </div>
+              <h3 id="prev-name" class="font-extrabold text-lg text-ink">Новое блюдо</h3>
+              <p id="prev-kcal" class="text-sm font-extrabold text-tomato mt-2 tabular-nums">380 ккал · 300 г</p>
+              <p id="prev-macros" class="text-xs text-muted mt-1 tabular-nums">Б 28 г · Ж 14 г · У 32 г</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Блок 3: Список блюд с удалением -->
+    <section class="bg-card border border-line rounded-3xl p-6 md:p-8 shadow-sm">
+      <h2 class="text-xl sm:text-2xl font-display font-bold mb-5">Все блюда в базе</h2>
+      <div id="admin-dishes-list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+  </main>
+
+  <!-- Модалка пароля администратора (открывается ТОЛЬКО если сервер вернул 401) -->
+  <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Вход администратора">
+    <div class="modal-pop bg-card border border-line rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-display font-bold">Пароль администратора</h2>
+          <p class="text-xs text-muted mt-1">На сервере включена защита через ADMIN_PASSWORD.</p>
+        </div>
+        <button id="admin-auth-close" type="button" aria-label="Закрыть окно входа" class="w-8 h-8 rounded-xl border border-line text-muted hover:text-ink font-bold">×</button>
+      </div>
+      <form id="admin-auth-form" class="space-y-3">
+        <div>
+          <label for="admin-auth-password" class="sr-only">Пароль администратора</label>
+          <input id="admin-auth-password" type="password" placeholder="Введите пароль" class="w-full bg-paper border border-line rounded-xl px-4 py-2.5 text-sm text-ink">
+        </div>
+        <p id="admin-auth-error" role="alert" class="hidden text-xs font-semibold text-tomato"></p>
+        <button type="submit" class="btn bg-tomato text-white w-full py-2.5 text-sm">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-in">
+      <div class="footer-brand-col">
+        <p class="footer-brand">Моя тарелка</p>
+        <p class="footer-tag">Сервис, который помогает подобрать персональный рацион и научиться питаться сбалансированно.</p>
+      </div>
+      <nav aria-label="Страницы сайта">
+        <h2 class="label">Навигация</h2>
+        <ul class="footer-links">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="catalog.html">Все блюда</a></li>
+          <li><a href="planner.html">Подобрать рацион</a></li>
+          <li><a href="admin.html">Админ-панель</a></li>
+        </ul>
+      </nav>
+      <address class="not-italic">
+        <h2 class="label">Контакты</h2>
+        <ul class="footer-links">
+          <li>hello@moyatarelka.kz</li>
+          <li>+7 700 000 00 00</li>
+          <li>Алматы, Казахстан</li>
+        </ul>
+      </address>
+      <div>
+        <h2 class="label">Соцсети</h2>
+        <ul class="footer-links">
+          <li><a href="index.html#consult">Instagram</a></li>
+          <li><a href="index.html#consult">Telegram</a></li>
+          <li><a href="index.html#consult">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-bottom">&copy; 2026 Моя тарелка. Все права защищены.</p>
+  </footer>
+</body>
+</html>
