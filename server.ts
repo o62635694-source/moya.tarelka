@@ -21,6 +21,16 @@ const ALLOWED_MEALS = new Set(['breakfast', 'lunch', 'dinner', 'snack']);
 
 app.use(express.json({ limit: '1mb' }));
 
+// Compatibility route for live dishes JSON (must precede express.static so updates win over public/data/dishes.json)
+app.get('/data/dishes.json', async (_req: Request, res: Response) => {
+  try {
+    const dishes = await getAllDishes();
+    res.json(dishes);
+  } catch {
+    res.status(500).json({ error: 'Не удалось загрузить блюда.' });
+  }
+});
+
 // Static assets
 app.use(express.static(PUBLIC_DIR));
 
@@ -133,16 +143,6 @@ app.get('/api/dishes', async (req: Request, res: Response) => {
     res.json(dishes);
   } catch (error) {
     console.error('GET /api/dishes error:', error);
-    res.status(500).json({ error: 'Не удалось загрузить блюда.' });
-  }
-});
-
-// Compatibility route for legacy static fetch
-app.get('/data/dishes.json', async (_req: Request, res: Response) => {
-  try {
-    const dishes = await getAllDishes();
-    res.json(dishes);
-  } catch {
     res.status(500).json({ error: 'Не удалось загрузить блюда.' });
   }
 });
@@ -443,11 +443,15 @@ app.get('/', (_req: Request, res: Response) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Моя тарелка server running at http://0.0.0.0:${PORT}`);
-  if (!ADMIN_PASSWORD) {
-    console.warn(
-      '⚠️  ADMIN_PASSWORD не задан — админ-эндпоинты (GET /api/requests, POST/DELETE /api/dishes) открыты для локального демо.',
-    );
-  }
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Моя тарелка server running at http://0.0.0.0:${PORT}`);
+    if (!ADMIN_PASSWORD) {
+      console.warn(
+        '⚠️  ADMIN_PASSWORD не задан — админ-эндпоинты (GET /api/requests, POST/DELETE /api/dishes) открыты для локального демо.',
+      );
+    }
+  });
+}
+
+export default app;

@@ -348,9 +348,7 @@
 
   async function loadDishes() {
     try {
-      const res = await fetch("/api/dishes");
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      dishes = await res.json();
+      dishes = await window.fetchDishesData();
       renderAdminDishes();
       updateStats();
     } catch {

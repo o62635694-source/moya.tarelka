@@ -440,6 +440,29 @@
     }
   }
 
+  // Общий загрузчик базы блюд: сначала API, при ошибке (например, статический хостинг) — локальный data/dishes.json
+  window.fetchDishesData = async function () {
+    const sources = ["/api/dishes", "data/dishes.json"];
+    let lastError = null;
+    for (const url of sources) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          lastError = new Error("HTTP " + res.status);
+          continue;
+        }
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          return data;
+        }
+        lastError = new Error("Некорректный формат базы блюд");
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw lastError || new Error("Не удалось загрузить базу блюд");
+  };
+
   initBurgerMenu();
   initFx();
   initThemeToggle();

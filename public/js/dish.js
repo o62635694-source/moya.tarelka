@@ -369,11 +369,7 @@
     }
 
     try {
-      const response = await fetch("/api/dishes");
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-      }
-      const allDishes = await response.json();
+      const allDishes = await window.fetchDishesData();
       const found = allDishes.find(function (item) {
         return item.id === dishId;
       });

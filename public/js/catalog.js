@@ -174,11 +174,7 @@
     renderSkeletons(6);
 
     try {
-      const response = await fetch("/api/dishes");
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-      }
-      allDishes = await response.json();
+      allDishes = await window.fetchDishesData();
       updateDynamicDishCounts(allDishes);
       updateFilterCounts();
       applyCatalogFilters();

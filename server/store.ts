@@ -32,7 +32,9 @@ export interface PlanRequest {
   created_at: string;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const SEED_DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'moya-tarelka-data') : SEED_DATA_DIR;
+const SEED_DISHES_FILE = path.join(SEED_DATA_DIR, 'dishes.json');
 const DISHES_FILE = path.join(DATA_DIR, 'dishes.json');
 const REQUESTS_FILE = path.join(DATA_DIR, 'requests.json');
 
@@ -61,6 +63,11 @@ async function atomicWriteJson(filePath: string, data: unknown): Promise<void> {
     await fs.rename(tmpPath, filePath);
   } catch (err) {
     await fs.unlink(tmpPath).catch(() => undefined);
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'EROFS' || code === 'EACCES') {
+      console.warn('Read-only filesystem detected; keeping changes in memory only.');
+      return;
+    }
     throw err;
   }
 }
@@ -69,13 +76,20 @@ export async function getAllDishes(): Promise<Dish[]> {
   if (dishesCache !== null) {
     return dishesCache;
   }
-  try {
-    const raw = await fs.readFile(DISHES_FILE, 'utf-8');
-    const parsed = JSON.parse(raw);
-    dishesCache = Array.isArray(parsed) ? parsed : [];
-  } catch {
-    dishesCache = [];
+  const candidates = DISHES_FILE === SEED_DISHES_FILE ? [DISHES_FILE] : [DISHES_FILE, SEED_DISHES_FILE];
+  for (const filePath of candidates) {
+    try {
+      const raw = await fs.readFile(filePath, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        dishesCache = parsed;
+        return dishesCache;
+      }
+    } catch {
+      // try next candidate
+    }
   }
+  dishesCache = [];
   return dishesCache;
 }
 

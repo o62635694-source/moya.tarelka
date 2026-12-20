@@ -205,11 +205,7 @@
 
   async function loadDishesData() {
     try {
-      const response = await fetch("/api/dishes");
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-      }
-      dishesList = await response.json();
+      dishesList = await window.fetchDishesData();
     } catch {
       if (menuTotal) {
         menuTotal.textContent = "Не удалось загрузить базу блюд для генерации меню.";

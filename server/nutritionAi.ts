@@ -194,7 +194,7 @@ export async function getNutritionChatReply(
       .join('\n\n');
 
     const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
+      model: 'gemini-3.5-flash-lite',
       input: promptInput,
       system_instruction: SYSTEM_PROMPT,
       generation_config: { thinking_level: 'low' },
