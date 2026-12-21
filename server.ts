@@ -439,6 +439,22 @@ app.post('/api/chat', async (req: Request, res: Response) => {
   }
 });
 
+// JSON 404 for unknown API routes
+app.use('/api', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'API-маршрут не найден.' });
+});
+
+// Global error handler — always return JSON for unexpected server/parse errors
+app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+  console.error('Unhandled server error:', err);
+  if (res.headersSent) return;
+  if (req.path.startsWith('/api')) {
+    res.status(500).json({ error: 'Внутренняя ошибка сервера.' });
+    return;
+  }
+  res.status(500).send('Internal Server Error');
+});
+
 // Fallback for direct page routes
 app.get('/', (_req: Request, res: Response) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));

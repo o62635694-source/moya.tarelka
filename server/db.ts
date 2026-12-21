@@ -1,4 +1,7 @@
-import { Pool, type PoolConfig } from 'pg';
+import pg, { type PoolConfig } from 'pg';
+
+const { Pool } = pg;
+type PgPool = InstanceType<typeof Pool>;
 
 const rawConnectionString = (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
 const hasDiscreteConfig = Boolean(process.env.PGHOST && process.env.PGUSER && process.env.PGDATABASE);
@@ -53,4 +56,4 @@ function buildPoolConfig(): PoolConfig {
 }
 
 // Pool connects lazily on the first query (no startup probe).
-export const pool: Pool | null = isPostgresConfigured ? new Pool(buildPoolConfig()) : null;
+export const pool: PgPool | null = isPostgresConfigured ? new Pool(buildPoolConfig()) : null;

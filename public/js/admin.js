@@ -335,7 +335,8 @@
         return;
       }
       if (!res.ok) throw new Error("HTTP " + res.status);
-      requests = await res.json();
+      const data = await window.readJsonResponse(res);
+      requests = Array.isArray(data) ? data : [];
       renderRequests();
       updateStats();
     } catch {
@@ -419,9 +420,9 @@
         return;
       }
 
-      const data = await res.json();
+      const data = await window.readJsonResponse(res);
       if (!res.ok) {
-        showFormError(data.error || "Проверьте поля формы.");
+        showFormError(data.error || "Проверьте поля формы (HTTP " + res.status + ").");
         return;
       }
 

@@ -840,11 +840,11 @@
           }),
         });
 
-        const data = await res.json();
+        const data = await window.readJsonResponse(res);
         if (!res.ok) {
           if (data.errors?.user_name) setInputError(spNameInput, spErrName, data.errors.user_name);
           if (data.errors?.contact) setInputError(spContactInput, spErrContact, data.errors.contact);
-          spServerError.textContent = data.error || "Проверьте правильность данных.";
+          spServerError.textContent = data.error || "Проверьте правильность данных (HTTP " + res.status + ").";
           spServerError.classList.remove("hidden");
           return;
         }

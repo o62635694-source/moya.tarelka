@@ -141,11 +141,11 @@ function initContactForm() {
         body: JSON.stringify(payload),
       });
 
-      const data = await response.json();
+      const data = await window.readJsonResponse(response);
       if (!response.ok) {
         if (data.errors?.user_name) setFieldError(nameInput, nameError, data.errors.user_name);
         if (data.errors?.contact) setFieldError(infoInput, infoError, data.errors.contact);
-        throw new Error(data.error || "Ошибка отправки");
+        throw new Error(data.error || "Ошибка отправки (HTTP " + response.status + ")");
       }
 
       if (successBox) {

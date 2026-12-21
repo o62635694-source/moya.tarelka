@@ -354,9 +354,9 @@
             history: chatHistory,
           }),
         });
-        const data = await res.json();
+        const data = await window.readJsonResponse(res);
         if (!res.ok) {
-          throw new Error(data.error || "Ошибка чата");
+          throw new Error(data.error || "Ошибка чата (HTTP " + res.status + ")");
         }
         typingEl.textContent = data.reply;
         chatHistory.push({ role: "user", text: clean });
@@ -439,6 +439,26 @@
       });
     }
   }
+
+  // Безопасный парсер JSON-ответа: вместо "Unexpected end of JSON input" показывает понятный HTTP-статус
+  window.readJsonResponse = async function (response) {
+    if (response.status === 204) return {};
+    const text = await response.text();
+    if (!text || !text.trim()) {
+      if (!response.ok) {
+        return { error: "Сервер вернул пустой ответ (HTTP " + response.status + "). Проверьте настройки сервера и базы данных." };
+      }
+      return {};
+    }
+    try {
+      return JSON.parse(text);
+    } catch {
+      if (!response.ok) {
+        return { error: "Ошибка сервера (HTTP " + response.status + "). Ответ не в формате JSON." };
+      }
+      throw new Error("Некорректный JSON-ответ от сервера (HTTP " + response.status + ").");
+    }
+  };
 
   // Общий загрузчик базы блюд: сначала API, при ошибке (например, статический хостинг) — локальный data/dishes.json
   window.fetchDishesData = async function () {
