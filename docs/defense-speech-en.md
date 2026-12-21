@@ -82,6 +82,7 @@
 - **`await` & `response.ok`:** `await` waits for `fetch()` without freezing the page (`common.js:444`). `fetch()` does not stop on `400`/`500`, so `response.ok` checks if status is `200–299`.
 - **If server is stopped:** form and admin show an error toast (`catch` block). Dish catalog falls back to `public/data/dishes.json` (`common.js:444`).
 - **XSS safety:** zero `innerHTML`, `outerHTML`, `document.write`, or `onclick=`. Everything uses `createElement` and `textContent`.
+- **Midterm fix:** hero photo was too dark in light mode → added `images/salmon-light.jpg` and CSS swap via `body.light` (`index.html:66-67`, `styles.css:369-371`).
 - **What is saved where:**
   - `localStorage`: theme (`plate_theme`), user context (`plate_context`), water (`plate_water_YYYY-MM-DD`), history (`plate_history`).
   - `sessionStorage`: admin token (`plate_admin_token`).

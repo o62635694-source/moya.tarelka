@@ -22,11 +22,9 @@
 
 | Замечание (что было не так) | Что изменено | Файл(ы) |
 | --- | --- | --- |
+| Главное фото на Hero было слишком тёмным в светлой теме (замечание с Midterm) | Добавлено отдельное светлое фото `images/salmon-light.jpg` и автоматическое переключение между `.img-dark` и `.img-light` при классе `body.light` | `public/index.html`, `public/css/styles.css`, `public/images/salmon-light.jpg` |
 | Хранилище было на JSON-файлах вместо SQL-базы | Подключён PostgreSQL (`pg`), добавлены `database/schema.sql`, `database/seed.sql` (22 блюда), пул соединений `server/db.ts` и параметризованные запросы `$1, $2` | `database/schema.sql`, `database/seed.sql`, `server/db.ts`, `server/store.ts`, `.env.example` |
 | При деплое на Vercel база блюд не загружалась из-за отсутствия serverless-конфига и fallback | Добавлена точка входа Vercel, rewrite `/api/*`, маршрут `/data/dishes.json` выше статики и клиентский fallback `window.fetchDishesData()` | `vercel.json`, `api/index.ts`, `server.ts`, `public/js/common.js`, `public/data/dishes.json` |
-| Мобильное меню / тема / безопасный DOM | Во всех страницах закрытие бургер-меню по клику на ссылку и `Escape`, нет `var`, `==`, `onclick=`, `innerHTML`, единая тема без мигания | `public/js/common.js`, `public/css/styles.css` |
-
-*(Если по итогам Midterm 1 / Midterm 2 не было замечаний от преподавателя, оставьте здесь строку: «No mistakes in the Midterm feedback».)*
 
 ## Быстрый запуск на новом компьютере
 
