@@ -8,6 +8,7 @@ import {
   getAllDishes,
   getAllRequests,
   getDishById,
+  isPostgresConfigured,
   removeDish,
 } from './server/store.ts';
 import { getNutritionChatReply, type ChatContext, type ChatHistoryTurn } from './server/nutritionAi.ts';
@@ -446,6 +447,13 @@ app.get('/', (_req: Request, res: Response) => {
 if (!process.env.VERCEL) {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Моя тарелка server running at http://0.0.0.0:${PORT}`);
+    if (isPostgresConfigured) {
+      console.log('Хранилище: PostgreSQL (параметризованные запросы $1, $2).');
+    } else {
+      console.warn(
+        '⚠️  DATABASE_URL не задан — используется локальный JSON-режим. Для PostgreSQL укажите DATABASE_URL в .env.',
+      );
+    }
     if (!ADMIN_PASSWORD) {
       console.warn(
         '⚠️  ADMIN_PASSWORD не задан — админ-эндпоинты (GET /api/requests, POST/DELETE /api/dishes) открыты для локального демо.',
